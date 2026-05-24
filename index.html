@@ -1,0 +1,1648 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Our-Pop — 獨立音樂分享社群</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=IBM+Plex+Mono:wght@400;600;700&family=Syne:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Retro Analog / Brutalism Black & White Palette */
+  --bg: #e8e8e3; /* Warm paper gray */
+  --bg2: #dcdccb;
+  --surface: #ffffff;
+  --surface2: #f4f4f0;
+  --text: #111111;
+  --text2: #444444;
+  --text3: #666666;
+  --border: #111111;
+  --accent: #111111;
+  --like: #e63946; /* Analog red for likes */
+  --radius: 0px; /* Sharp corners for brutalist feel */
+  --shadow: 4px 4px 0px var(--text);
+  --shadow-hover: 6px 6px 0px var(--text);
+  --transition: 0.2s ease-out;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:'DM Sans',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+/* Scrollbar */
+::-webkit-scrollbar{width:8px}
+::-webkit-scrollbar-track{background:var(--bg); border-left: 2px solid var(--border);}
+::-webkit-scrollbar-thumb{background:var(--text);}
+
+/* ===== NOISE OVERLAY ===== */
+body::before{
+  content:'';
+  position:fixed;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E");
+  pointer-events:none;z-index:9999;
+}
+
+/* Grid background pattern */
+body::after {
+  content: '';
+  position: fixed; inset: 0;
+  background-image: radial-gradient(var(--text3) 1px, transparent 1px);
+  background-size: 24px 24px;
+  opacity: 0.1;
+  pointer-events: none; z-index: 0;
+}
+
+/* ===== PAGES ===== */
+.page{display:none;min-height:100vh;position:relative;z-index:1;}
+.page.active{display:flex;flex-direction:column;animation:fadeIn 0.3s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* ===== TYPOGRAPHY ===== */
+h1, h2, h3, .feed-title, .topbar-title {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  text-transform: uppercase;
+}
+.mono-text {
+  font-family: 'IBM Plex Mono', monospace;
+}
+
+/* ===== AUTH PAGE ===== */
+#auth-page{
+  align-items:center;justify-content:center;padding:20px;
+}
+.auth-wrap{width:100%;max-width:400px; position: relative;}
+.auth-logo{text-align:center;margin-bottom:32px;}
+.auth-logo h1{
+  font-size:42px;
+  color:var(--text);
+  border: 4px solid var(--text);
+  display: inline-block;
+  padding: 8px 16px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  transform: rotate(-2deg);
+}
+.auth-logo p{color:var(--text2);font-size:14px;margin-top:16px; font-weight: 700; text-transform: uppercase;}
+.auth-tabs{display:flex;margin-bottom:24px; border: 2px solid var(--border); background: var(--surface); box-shadow: var(--shadow);}
+.auth-tab{
+  flex:1;padding:12px;border:none;background:transparent;
+  color:var(--text);font-family:'IBM Plex Mono',monospace;font-size:14px;font-weight:700;
+  cursor:pointer;transition:var(--transition); text-transform: uppercase;
+}
+.auth-tab:not(:last-child) { border-right: 2px solid var(--border); }
+.auth-tab.active{background:var(--text);color:var(--surface);}
+
+.auth-card{
+  background:var(--surface);border:2px solid var(--border);
+  padding:28px; box-shadow: var(--shadow);
+}
+.field{margin-bottom:20px;}
+.field label{display:block;font-size:13px;color:var(--text);margin-bottom:8px;font-weight:700; text-transform: uppercase; font-family:'IBM Plex Mono',monospace;}
+.field input[type=text],.field input[type=password],.field textarea,.field input[type=url]{
+  width:100%;background:var(--surface2);border:2px solid var(--border);
+  padding:12px 14px;color:var(--text);
+  font-family:'IBM Plex Mono',monospace;font-size:14px;transition:var(--transition);outline:none;
+}
+.field input:focus,.field textarea:focus{background:var(--surface); box-shadow: 4px 4px 0px rgba(0,0,0,0.1);}
+.field textarea{resize:vertical;min-height:80px;}
+
+.btn-primary{
+  width:100%;padding:14px;border:2px solid var(--border);
+  background:var(--text);
+  color:var(--surface);font-family:'Syne',sans-serif;font-size:16px;font-weight:800;
+  cursor:pointer;transition:var(--transition);
+  text-transform: uppercase;
+  box-shadow: var(--shadow);
+}
+.btn-primary:hover{transform:translate(-2px,-2px);box-shadow:var(--shadow-hover);}
+.btn-primary:active{transform:translate(2px,2px);box-shadow:0 0 0 var(--text);}
+
+.error-msg{color:var(--surface); background: var(--like); border: 2px solid var(--border); font-size:13px; margin-top:8px; display:none; padding: 6px; font-weight: 700; text-align: center;}
+.success-msg{color:var(--surface); background: #2a9d8f; border: 2px solid var(--border); font-size:13px; margin-top:8px; display:none; padding: 6px; font-weight: 700; text-align: center;}
+
+/* Captcha styling */
+.captcha-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 20px;
+}
+.captcha-item {
+  aspect-ratio: 1; border: 2px solid var(--border); background: var(--surface2);
+  display: flex; align-items: center; justify-content: center; font-size: 32px;
+  cursor: pointer; transition: 0.1s; filter: grayscale(100%);
+}
+.captcha-item:hover { background: var(--bg2); transform: scale(0.98); }
+.captcha-item.selected {
+  background: var(--text); box-shadow: inset 0 0 0 4px var(--like); filter: grayscale(0%);
+}
+
+/* Avatar Upload styling */
+.avatar-upload{display:flex;align-items:center;gap:16px;}
+.avatar-preview{
+  width:64px;height:64px;background:var(--surface2);
+  border:2px solid var(--border);display:flex;align-items:center;justify-content:center;
+  font-size:24px;overflow:hidden;flex-shrink:0;cursor:pointer;transition:var(--transition);
+}
+.avatar-preview:hover{background:var(--bg2);}
+.avatar-preview img{width:100%;height:100%;object-fit:cover;}
+.upload-btn-sm{
+  background:var(--surface);border:2px solid var(--border);color:var(--text);
+  padding:8px 16px;cursor:pointer;font-size:12px; font-weight: 700;
+  transition:var(--transition);font-family:'IBM Plex Mono',monospace; box-shadow: 2px 2px 0 var(--text);
+}
+.upload-btn-sm:hover{transform:translate(-1px,-1px); box-shadow: 3px 3px 0 var(--text);}
+
+/* ===== MAIN LAYOUT ===== */
+#main-page{flex-direction:row;min-height:100vh; max-width: 1200px; margin: 0 auto; border-left: 2px solid var(--border); border-right: 2px solid var(--border); background: var(--surface);}
+
+/* SIDEBAR */
+.sidebar{
+  width:240px;min-height:100vh;background:var(--surface);
+  border-right:2px solid var(--border);display:flex;flex-direction:column;
+  position:fixed;left:calc(50% - 600px);top:0;bottom:0;z-index:100;
+  transition:transform var(--transition);
+}
+@media(max-width: 1200px) {
+  .sidebar { left: 0; }
+  #main-page { border: none; }
+}
+.sidebar-logo{
+  padding:24px 20px;border-bottom:2px solid var(--border);
+  font-family:'Syne',sans-serif;font-size:26px;font-weight:800; text-transform: uppercase;
+  background: var(--text); color: var(--surface); text-align: center;
+}
+.sidebar-nav{flex:1;padding:24px 16px;display:flex;flex-direction:column;gap:12px;}
+.nav-item{
+  display:flex;align-items:center;gap:12px;padding:12px 16px;
+  cursor:pointer;transition:var(--transition);
+  color:var(--text2);font-size:14px;font-weight:700;border:2px solid transparent;background:transparent;
+  width:100%;text-align:left; font-family:'IBM Plex Mono',monospace;
+}
+.nav-item:hover{color:var(--text); border-color: var(--border);}
+.nav-item.active{background:var(--text);color:var(--surface); border-color: var(--border); box-shadow: 4px 4px 0 rgba(0,0,0,0.1);}
+.nav-icon{font-size:18px;width:24px;text-align:center;}
+.nav-badge{
+  margin-left:auto;background:var(--like);color:#fff;
+  font-size:11px;font-weight:700;padding:2px 6px; border: 1px solid var(--border);
+  min-width:24px;text-align:center;display:none;
+}
+.nav-badge.show{display:block;}
+
+.sidebar-user{
+  padding:20px;border-top:2px solid var(--border);
+  display:flex;align-items:center;gap:12px;cursor:pointer;
+  transition:var(--transition); background: var(--surface2);
+}
+.sidebar-user:hover{background:var(--bg2);}
+.sidebar-avatar{
+  width:40px;height:40px;background:var(--surface);
+  border:2px solid var(--border);overflow:hidden;display:flex;
+  align-items:center;justify-content:center;font-size:18px;flex-shrink:0;
+}
+.sidebar-avatar img{width:100%;height:100%;object-fit:cover;}
+.sidebar-user-info{flex:1;min-width:0;}
+.sidebar-user-name{font-size:14px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.sidebar-user-id{font-size:12px;color:var(--text3);font-family:'IBM Plex Mono',monospace;}
+
+/* CONTENT */
+.main-content{
+  margin-left:240px;flex:1;min-height:100vh;
+  display:flex;flex-direction:column; background: var(--bg);
+}
+
+/* TOPBAR */
+.topbar{
+  height:70px;background:var(--surface);
+  border-bottom:2px solid var(--border);display:flex;align-items:center;
+  padding:0 24px;gap:16px;position:sticky;top:0;z-index:50;
+}
+.topbar-title{font-size:20px;flex:1;}
+.search-wrap{
+  flex:1;max-width:320px;display:flex;align-items:center;
+  background:var(--surface2);border:2px solid var(--border);
+  padding:0 12px;gap:8px;transition:var(--transition);
+  box-shadow: 2px 2px 0 var(--border);
+}
+.search-wrap:focus-within{background:var(--surface); box-shadow: 4px 4px 0 var(--border); transform: translate(-2px, -2px);}
+.search-wrap input{
+  background:transparent;border:none;outline:none;color:var(--text);
+  font-family:'IBM Plex Mono',monospace;font-size:13px;flex:1;padding:12px 0;
+}
+.search-icon{color:var(--text2);font-size:16px;}
+
+.icon-btn{
+  width:42px;height:42px;background:var(--surface);
+  border:2px solid var(--border);display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:var(--transition);color:var(--text);font-size:18px;
+  position:relative; box-shadow: 2px 2px 0 var(--border);
+}
+.icon-btn:hover{transform:translate(-1px,-1px); box-shadow: 3px 3px 0 var(--border);}
+.notif-dot{
+  position:absolute;top:6px;right:6px;width:10px;height:10px;
+  background:var(--like);border:2px solid var(--border);
+  display:none;
+}
+.notif-dot.show{display:block;}
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:4px;}
+.hamburger span{width:24px;height:3px;background:var(--text);transition:var(--transition);}
+
+/* SECTION PANELS */
+.section{display:none;flex:1;padding:32px;}
+.section.active{display:block;animation:fadeIn 0.3s ease;}
+
+/* FEED */
+.feed-header{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:32px; padding-bottom: 16px; border-bottom: 4px solid var(--border);
+}
+.feed-title{font-size:28px;}
+.btn-new-post{
+  display:flex;align-items:center;gap:8px;padding:12px 24px;
+  background:var(--text);border:2px solid var(--border);color:var(--surface);
+  cursor:pointer;font-family:'IBM Plex Mono',monospace;font-size:14px;font-weight:700;
+  transition:var(--transition);box-shadow: var(--shadow); text-transform: uppercase;
+}
+.btn-new-post:hover{transform:translate(-2px,-2px);box-shadow:var(--shadow-hover);}
+
+/* POSTS */
+.posts-grid{display:flex;flex-direction:column;gap:24px;max-width:700px;margin:0 auto;}
+.post-card{
+  background:var(--surface);border:2px solid var(--border);
+  padding:24px;transition:var(--transition);
+  box-shadow: var(--shadow);
+}
+.post-card:hover{transform:translate(-2px,-2px);box-shadow:var(--shadow-hover);}
+.post-header{display:flex;align-items:center;gap:14px;margin-bottom:16px;}
+.post-avatar{
+  width:46px;height:46px;background:var(--surface2);
+  border:2px solid var(--border);overflow:hidden;display:flex;
+  align-items:center;justify-content:center;font-size:20px;cursor:pointer;flex-shrink:0;
+  transition: transform 0.2s;
+}
+.post-avatar:hover{transform: scale(1.05);}
+.post-meta{flex:1;}
+.post-name{font-size:15px;font-weight:800;cursor:pointer; text-transform: uppercase; display: inline-block;}
+.post-name:hover{text-decoration: underline; text-decoration-thickness: 2px;}
+.post-id{font-size:12px;color:var(--text3); font-family:'IBM Plex Mono',monospace; display: block; margin-top: 2px;}
+.post-time{font-size:12px;color:var(--text2); font-family:'IBM Plex Mono',monospace; margin-left:auto;}
+
+.post-topic{
+  font-family:'Syne',sans-serif;font-size:20px;font-weight:800;
+  margin-bottom:12px;color:var(--text); text-transform: uppercase;
+  border-bottom: 2px dashed var(--border); padding-bottom: 8px; display: inline-block;
+}
+.post-content{font-size:15px;color:var(--text2);line-height:1.7;margin-bottom:20px; font-weight: 500;}
+.post-image{
+  width:100%;border:2px solid var(--border);margin-bottom:20px;
+  max-height:450px;object-fit:cover;cursor:pointer;
+  filter: grayscale(100%) contrast(1.2); transition: filter 0.3s;
+}
+.post-image:hover { filter: grayscale(0%) contrast(1); }
+
+/* MUSIC PLAYER */
+.music-embed{
+  background:var(--surface2);border:2px solid var(--border);
+  padding:16px;margin-bottom:20px;display:flex;align-items:center;gap:16px;
+  cursor:pointer;transition:var(--transition);text-decoration:none;
+  box-shadow: 2px 2px 0 var(--border);
+}
+.music-embed:hover{transform:translate(-2px,-2px); box-shadow: 4px 4px 0 var(--border); background: var(--surface);}
+.music-icon{
+  width:48px;height:48px;border:2px solid var(--border); background: var(--surface);
+  display:flex;align-items:center;justify-content:center;font-size:22px;
+  flex-shrink:0; color: var(--text);
+}
+.music-info{flex:1;min-width:0;}
+.music-title{font-size:15px;font-weight:800;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis; text-transform: uppercase;}
+.music-source{font-size:12px;color:var(--text3); font-family:'IBM Plex Mono',monospace; margin-top:4px;}
+.music-arrow{color:var(--text);font-size:20px; font-weight: 800;}
+
+/* POST ACTIONS */
+.post-actions{display:flex;align-items:center;gap:12px;margin-top:20px;padding-top:16px;border-top:2px solid var(--border);}
+.action-btn{
+  display:flex;align-items:center;gap:8px;
+  background:var(--surface2);border:2px solid var(--border);color:var(--text);
+  cursor:pointer;font-size:13px;transition:var(--transition);padding:8px 12px;
+  font-family:'IBM Plex Mono',monospace; font-weight: 700; text-transform: uppercase;
+}
+.action-btn:hover{background:var(--text);color:var(--surface);}
+.action-btn.liked{background:var(--like); color:var(--surface); border-color: var(--border);}
+.action-btn.delete-btn { margin-left: auto; background: transparent; }
+.action-btn.delete-btn:hover { background: var(--like); color: var(--surface); }
+
+.action-count{font-size:13px;font-weight:700;}
+
+/* COMMENTS SECTION */
+.comments-section{margin-top:20px;padding-top:20px;border-top:2px dashed var(--border);display:none;}
+.comments-section.open{display:block;}
+.comment-item{display:flex;gap:12px;margin-bottom:16px;}
+.comment-avatar{
+  width:36px;height:36px;background:var(--surface2);
+  border:2px solid var(--border);overflow:hidden;display:flex;
+  align-items:center;justify-content:center;font-size:16px;flex-shrink:0;cursor:pointer;
+}
+.comment-avatar img{width:100%;height:100%;object-fit:cover;}
+.comment-body{flex:1; background: var(--surface2); padding: 12px; border: 2px solid var(--border);}
+.comment-user{font-size:13px;font-weight:800;margin-bottom:6px; text-transform: uppercase;}
+.comment-text{font-size:14px;color:var(--text2);line-height:1.5; font-weight: 500;}
+.comment-time{font-size:11px;color:var(--text3); font-family:'IBM Plex Mono',monospace; margin-left: 8px;}
+.comment-input-wrap{display:flex;gap:12px;margin-top:16px;align-items:flex-start;}
+.comment-input{
+  flex:1;background:var(--surface);border:2px solid var(--border);
+  padding:12px 14px;color:var(--text);
+  font-family:'DM Sans',sans-serif;font-size:14px;outline:none;
+  transition:var(--transition); resize: vertical; min-height: 44px;
+}
+.comment-input:focus{box-shadow: 4px 4px 0 rgba(0,0,0,0.1);}
+.comment-send{
+  background:var(--text);border:2px solid var(--border);color:var(--surface);
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  font-size:14px;transition:var(--transition);flex-shrink:0; padding: 10px 16px;
+  font-family:'IBM Plex Mono',monospace; font-weight: 700; text-transform: uppercase;
+}
+.comment-send:hover{transform:translate(-2px,-2px);box-shadow: 4px 4px 0 var(--text);}
+
+/* ===== NEW POST PAGE ===== */
+#post-page{background:var(--bg);padding:0;}
+.post-page-inner{max-width:700px;margin:0 auto;padding:32px;}
+.back-btn{
+  display:inline-flex;align-items:center;gap:8px;
+  background:var(--surface);border:2px solid var(--border);color:var(--text);
+  cursor:pointer;font-size:13px;padding:10px 16px;margin-bottom:24px;
+  font-family:'IBM Plex Mono',monospace; font-weight: 700; text-transform: uppercase;
+  box-shadow: 2px 2px 0 var(--border); transition: var(--transition);
+}
+.back-btn:hover{transform:translate(-2px,-2px); box-shadow: 4px 4px 0 var(--border);}
+.post-form-header{
+  display:flex;align-items:center;gap:16px;margin-bottom:24px;
+  background:var(--surface);border:2px solid var(--border);
+  padding:20px; box-shadow: var(--shadow);
+}
+.post-form-avatar{
+  width:56px;height:56px;background:var(--surface2);
+  border:2px solid var(--border);overflow:hidden;display:flex;
+  align-items:center;justify-content:center;font-size:24px;flex-shrink:0;
+}
+.post-form-avatar img{width:100%;height:100%;object-fit:cover;}
+.post-form-user{font-family:'Syne',sans-serif;font-size:18px;font-weight:800; text-transform: uppercase;}
+.post-form-id{font-size:13px;color:var(--text3); font-family:'IBM Plex Mono',monospace; margin-top: 4px;}
+.post-form-card{
+  background:var(--surface);border:2px solid var(--border);
+  padding:32px;display:flex;flex-direction:column;gap:24px; box-shadow: var(--shadow);
+}
+.form-section-label{
+  font-size:13px;font-weight:800;color:var(--text);
+  text-transform:uppercase;letter-spacing:1px;margin-bottom:12px; font-family:'IBM Plex Mono',monospace;
+}
+.post-topic-input,.post-content-input{
+  width:100%;background:var(--surface2);border:2px solid var(--border);
+  padding:16px;color:var(--text);
+  font-family:'DM Sans',sans-serif;font-size:16px;outline:none;
+  transition:var(--transition);
+}
+.post-content-input{resize:vertical;min-height:160px;line-height:1.6;}
+.post-topic-input:focus,.post-content-input:focus{background:var(--surface); box-shadow: 4px 4px 0 rgba(0,0,0,0.1);}
+.post-form-footer{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap; margin-top: 8px;}
+.post-attach-btns{display:flex;gap:12px;}
+.attach-btn{
+  display:flex;align-items:center;gap:8px;padding:10px 16px;
+  background:var(--surface2);border:2px solid var(--border);
+  cursor:pointer;font-size:13px;color:var(--text); font-weight: 700;
+  transition:var(--transition);font-family:'IBM Plex Mono',monospace; text-transform: uppercase;
+}
+.attach-btn:hover{background:var(--text);color:var(--surface);}
+.btn-publish{
+  padding:14px 32px;background:var(--text); border:2px solid var(--border);color:var(--surface);
+  cursor:pointer;font-family:'Syne',sans-serif;font-size:16px;font-weight:800;
+  transition:var(--transition);box-shadow:var(--shadow); text-transform: uppercase;
+}
+.btn-publish:hover{transform:translate(-2px,-2px);box-shadow:var(--shadow-hover);}
+.post-preview-img{position:relative;display:inline-block; border: 2px solid var(--border); padding: 4px; background: var(--surface2);}
+.post-preview-img img{max-width:100%;max-height:300px;object-fit:cover; display: block;}
+.remove-img{
+  position:absolute;top:-10px;right:-10px;width:32px;height:32px;
+  background:var(--like);border:2px solid var(--border);
+  color:#fff;cursor:pointer;font-size:16px;font-weight:800;display:flex;align-items:center;justify-content:center;
+  transition: transform 0.2s;
+}
+.remove-img:hover { transform: scale(1.1); }
+.music-input-section{
+  background:var(--surface2);border:2px solid var(--border);
+  padding:20px;display:none;
+}
+.music-input-section.open{display:block;}
+
+/* ===== PROFILE PAGE ===== */
+.profile-header{
+  background:var(--surface);
+  border:2px solid var(--border);padding:40px 32px; margin-bottom: 32px;
+  box-shadow: var(--shadow); position: relative;
+}
+.profile-top{display:flex;align-items:center;gap:32px; flex-wrap: wrap;}
+.profile-big-avatar{
+  width:120px;height:120px;background:var(--bg);
+  border:4px solid var(--border);overflow:hidden;display:flex;
+  align-items:center;justify-content:center;font-size:50px;
+  flex-shrink:0;
+}
+.profile-big-avatar img{width:100%;height:100%;object-fit:cover;}
+.profile-info{flex:1;}
+.profile-name{font-size:32px; margin-bottom:8px;}
+.profile-id-text{font-size:15px;color:var(--text2);margin-bottom:16px; font-family:'IBM Plex Mono',monospace;}
+.profile-bio{font-size:15px;color:var(--text);line-height:1.6; font-weight: 500; border-left: 4px solid var(--border); padding-left: 16px;}
+.profile-stats{display:flex;gap:32px;margin-top:24px; padding-top: 24px; border-top: 2px dashed var(--border);}
+.stat-item{display: flex; flex-direction: column; gap: 4px;}
+.stat-num{font-family:'Syne',sans-serif;font-size:24px;font-weight:800;color:var(--text);}
+.stat-label{font-size:12px;color:var(--text3); font-family:'IBM Plex Mono',monospace; text-transform: uppercase; font-weight: 700;}
+.btn-edit-profile{
+  padding:12px 24px;background:var(--surface2);
+  border:2px solid var(--border);color:var(--text);
+  cursor:pointer;font-size:14px;font-weight:700;
+  transition:var(--transition);font-family:'IBM Plex Mono',monospace; text-transform: uppercase;
+  box-shadow: 2px 2px 0 var(--border);
+}
+.btn-edit-profile:hover{transform:translate(-2px,-2px); box-shadow: 4px 4px 0 var(--border); background: var(--text); color: var(--surface);}
+
+/* EDIT PROFILE MODAL */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,0.8);backdrop-filter:blur(4px);
+  z-index:1000;display:none;align-items:center;justify-content:center;padding:20px;
+}
+.modal-overlay.open{display:flex;animation:fadeIn 0.2s ease;}
+.modal-box{
+  background:var(--surface);border:4px solid var(--border);
+  padding:32px;width:100%;max-width:500px;
+  max-height:90vh;overflow-y:auto; box-shadow: 8px 8px 0 var(--text);
+}
+.modal-title{
+  font-family:'Syne',sans-serif;font-size:24px;font-weight:800; text-transform: uppercase;
+  margin-bottom:24px;display:flex;justify-content:space-between;align-items:center;
+  border-bottom: 4px solid var(--border); padding-bottom: 16px;
+}
+.modal-close{
+  background:var(--surface2);border:2px solid var(--border);color:var(--text);
+  font-size:18px;cursor:pointer;transition:var(--transition);padding:4px 12px; font-family:'IBM Plex Mono',monospace; font-weight: 700;
+}
+.modal-close:hover{background:var(--text); color: var(--surface);}
+.modal-actions{display:flex;gap:16px;margin-top:32px;}
+.btn-secondary{
+  flex:1;padding:14px;background:var(--surface2);border:2px solid var(--border);
+  color:var(--text);cursor:pointer;
+  font-family:'IBM Plex Mono',monospace;font-size:14px;font-weight:700;transition:var(--transition); text-transform: uppercase;
+}
+.btn-secondary:hover{background: var(--bg2);}
+.btn-save{
+  flex:1;padding:14px;background:var(--text); border:2px solid var(--border);
+  color:var(--surface);cursor:pointer;
+  font-family:'Syne',sans-serif;font-size:16px;font-weight:800;transition:var(--transition); text-transform: uppercase;
+  box-shadow: 4px 4px 0 rgba(0,0,0,0.2);
+}
+.btn-save:hover{transform:translate(-2px,-2px); box-shadow: 6px 6px 0 rgba(0,0,0,0.3);}
+
+/* NOTIFICATIONS */
+.notif-list{max-width:700px;margin:0 auto;display:flex;flex-direction:column;gap:16px;}
+.notif-item{
+  display:flex;align-items:center;gap:16px;
+  background:var(--surface);border:2px solid var(--border);
+  padding:20px; transition:var(--transition); box-shadow: var(--shadow);
+}
+.notif-item.unread{background:var(--bg2); border-left: 8px solid var(--text);}
+.notif-item:hover{transform:translate(-2px,-2px);box-shadow:var(--shadow-hover);}
+.notif-avatar{
+  width:46px;height:46px;background:var(--surface2);
+  border:2px solid var(--border);overflow:hidden;display:flex;
+  align-items:center;justify-content:center;font-size:20px;flex-shrink:0;
+}
+.notif-avatar img{width:100%;height:100%;object-fit:cover;}
+.notif-body{flex:1;}
+.notif-text{font-size:14px;color:var(--text);line-height:1.6; font-weight: 500;}
+.notif-text strong{font-weight:800; text-transform: uppercase;}
+.notif-time{font-size:12px;color:var(--text3);margin-top:4px; font-family:'IBM Plex Mono',monospace;}
+.notif-icon-badge{
+  width:40px;height:40px;border: 2px solid var(--border); display:flex;align-items:center;
+  justify-content:center;font-size:18px;flex-shrink:0; background: var(--surface2);
+}
+.notif-icon-badge.like{color: var(--like);}
+.empty-state{
+  text-align:center;padding:80px 20px;color:var(--text2);
+  border: 4px dashed var(--border); background: var(--surface); margin-top: 20px;
+}
+.empty-state .empty-icon{font-size:48px;margin-bottom:24px;opacity:0.8;}
+.empty-state p{font-size:16px; font-weight: 700; text-transform: uppercase; font-family:'IBM Plex Mono',monospace;}
+
+/* SEARCH RESULTS */
+.search-results{max-width:700px;margin:0 auto;}
+.search-section-title{
+  font-family:'IBM Plex Mono',monospace;font-size:14px;font-weight:700; text-transform: uppercase;
+  color:var(--text);margin-bottom:16px;padding-bottom:12px;
+  border-bottom:4px solid var(--border);display:flex;align-items:center;gap:12px;
+}
+.user-result{
+  display:flex;align-items:center;gap:16px;
+  background:var(--surface);border:2px solid var(--border);
+  padding:16px;margin-bottom:16px; box-shadow: 2px 2px 0 var(--border);
+  cursor:pointer;transition:var(--transition);
+}
+.user-result:hover{transform:translate(-2px,-2px);box-shadow:4px 4px 0 var(--border);}
+.user-result-avatar{
+  width:50px;height:50px;background:var(--surface2);
+  border:2px solid var(--border);overflow:hidden;display:flex;
+  align-items:center;justify-content:center;font-size:24px;flex-shrink:0;
+}
+.user-result-avatar img{width:100%;height:100%;object-fit:cover;}
+.user-result-name{font-size:16px;font-weight:800; text-transform: uppercase;}
+.user-result-id{font-size:13px;color:var(--text3); font-family:'IBM Plex Mono',monospace; margin-top: 4px;}
+
+/* TOAST */
+.toast-container{position:fixed;bottom:32px;right:32px;z-index:9000;display:flex;flex-direction:column;gap:12px;}
+.toast{
+  background:var(--text);border:2px solid var(--border); color: var(--surface);
+  padding:16px 24px;font-size:14px; font-family:'IBM Plex Mono',monospace; font-weight: 700;
+  box-shadow: 6px 6px 0 rgba(0,0,0,0.3);
+  animation:slideUp 0.3s ease;min-width:240px;
+  display:flex;align-items:center;gap:12px; text-transform: uppercase;
+}
+.toast.success{background:#2a9d8f;}
+.toast.error{background:var(--like);}
+@keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideOut{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(20px)}}
+
+/* PROMPT MODAL */
+.prompt-modal{
+  position:fixed;inset:0;background:rgba(0,0,0,0.85);backdrop-filter:blur(2px);
+  z-index:2000;display:none;align-items:center;justify-content:center;padding:20px;
+}
+.prompt-modal.open{display:flex;animation:fadeIn 0.2s ease;}
+.prompt-box{
+  background:var(--surface);border:4px solid var(--border);
+  padding:40px;max-width:420px;width:100%;text-align:center; box-shadow: 8px 8px 0 var(--text);
+}
+.prompt-box h3{font-size:24px;margin-bottom:16px;}
+.prompt-box p{font-size:15px;color:var(--text2);line-height:1.6;margin-bottom:32px; font-weight: 500;}
+.prompt-actions{display:flex;gap:16px;}
+.prompt-actions button{
+  flex:1;padding:14px;border:2px solid var(--border);cursor:pointer;
+  font-family:'IBM Plex Mono',monospace;font-size:14px;font-weight:700;transition:var(--transition); text-transform: uppercase;
+}
+.prompt-go{background:var(--text);color:var(--surface); box-shadow: 4px 4px 0 rgba(0,0,0,0.2);}
+.prompt-go:hover{transform:translate(-2px,-2px);box-shadow: 6px 6px 0 rgba(0,0,0,0.3);}
+.prompt-cancel{background:var(--surface2);color:var(--text);}
+.prompt-cancel:hover{background:var(--bg2);}
+
+/* HIGHLIGHT MATCH */
+.highlight{background:var(--text);color:var(--surface);padding:0 4px;}
+
+/* ===== MOBILE ===== */
+.mobile-overlay{
+  display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:99;
+}
+@media(max-width:768px){
+  .sidebar{transform:translateX(-100%); left: 0; border-right: none; box-shadow: 4px 0 0 var(--border);}
+  .sidebar.open{transform:translateX(0);}
+  .main-content{margin-left:0;}
+  .hamburger{display:flex;}
+  .mobile-overlay.show{display:block;}
+  .topbar-title{font-size:16px;}
+  .search-wrap{max-width:200px;}
+  .section{padding:20px;}
+  .post-page-inner{padding:20px;}
+  .profile-top{flex-direction:column;align-items:flex-start; gap: 20px;}
+  .feed-header{flex-direction:column;align-items:flex-start;gap:16px;}
+  .btn-new-post{width:100%;justify-content:center;}
+}
+
+/* Loading bar */
+.page-loading{
+  position:fixed;top:0;left:0;right:0;height:4px;
+  background:var(--text);
+  z-index:9998;transform:translateX(-100%);
+  animation:loading 0.5s ease forwards;
+}
+@keyframes loading{to{transform:translateX(0)}}
+
+/* SCROLLABLE POSTS */
+.section-scroll{overflow-y:auto;}
+</style>
+</head>
+<body>
+
+<!-- ===== AUTH PAGE ===== -->
+<div id="auth-page" class="page active">
+  <div class="auth-wrap">
+    <div class="auth-logo">
+      <h1>OUR-POP</h1>
+      <p>獨立音樂分享社群</p>
+    </div>
+
+    <div id="auth-main-container">
+      <div class="auth-tabs">
+        <button class="auth-tab active" onclick="switchAuthTab('login')">登入</button>
+        <button class="auth-tab" onclick="switchAuthTab('register')">註冊</button>
+      </div>
+
+      <!-- LOGIN -->
+      <div id="login-form" class="auth-card">
+        <div class="field">
+          <label>帳號 ID</label>
+          <input type="text" id="login-id" placeholder="輸入您的 ID (預設: admin)" value="admin">
+        </div>
+        <div class="field">
+          <label>密碼</label>
+          <input type="password" id="login-pw" placeholder="輸入密碼 (預設: admin)" value="admin">
+        </div>
+        <div id="login-error" class="error-msg">帳號或密碼錯誤</div>
+        <div style="margin-top:24px;">
+          <button class="btn-primary" onclick="doLogin()">下一步</button>
+        </div>
+      </div>
+
+      <!-- REGISTER -->
+      <div id="register-form" class="auth-card" style="display:none;">
+        <div class="field">
+          <label>帳號頭貼</label>
+          <div class="avatar-upload">
+            <div class="avatar-preview" id="reg-avatar-preview" onclick="triggerAvatarUpload('reg')">
+              <span id="reg-avatar-emoji">🎧</span>
+            </div>
+            <div>
+              <button class="upload-btn-sm" onclick="triggerAvatarUpload('reg')">上傳檔案</button>
+            </div>
+          </div>
+          <input type="file" id="reg-avatar-input" accept="image/*" style="display:none" onchange="handleAvatarUpload('reg',this)">
+        </div>
+        <div class="field">
+          <label>帳號 ID *</label>
+          <input type="text" id="reg-id" placeholder="唯一的英文數字">
+        </div>
+        <div class="field">
+          <label>顯示名稱 *</label>
+          <input type="text" id="reg-name" placeholder="您的暱稱">
+        </div>
+        <div class="field">
+          <label>密碼 *</label>
+          <input type="password" id="reg-pw" placeholder="至少6位數">
+        </div>
+        <div id="reg-error" class="error-msg">請填寫完整資訊</div>
+        <div id="reg-id-error" class="error-msg" style="display:none;">ID 已被使用</div>
+        <div style="margin-top:24px;">
+          <button class="btn-primary" onclick="doRegister()">建立帳號</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TWO FACTOR AUTH (2FA) -->
+    <div id="tfa-container" class="auth-card" style="display:none;">
+      <h3 style="font-family:'Syne',sans-serif; text-transform:uppercase; margin-bottom:12px; font-size:20px;">安全驗證 (2FA)</h3>
+      <p id="captcha-prompt" style="font-size:14px; color:var(--text); margin-bottom:16px; font-family:'IBM Plex Mono',monospace; font-weight: 700; border-bottom: 2px dashed var(--border); padding-bottom: 8px;">
+        請選出所有包含「...」的圖片
+      </p>
+      
+      <div id="captcha-grid" class="captcha-grid">
+        <!-- 驗證方塊會由 JS 動態生成 -->
+      </div>
+      
+      <div id="tfa-error" class="error-msg">驗證失敗，請再試一次</div>
+      
+      <div style="display:flex; gap:12px; margin-top:24px;">
+        <button class="btn-primary" style="background:var(--surface2); color:var(--text); box-shadow: 2px 2px 0 var(--border);" onclick="cancelTFA()">取消</button>
+        <button class="btn-primary" onclick="verifyTFA()">驗證 CONFIRM</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== MAIN PAGE ===== -->
+<div id="main-page" class="page">
+  <div class="mobile-overlay" id="mobile-overlay" onclick="toggleSidebar()"></div>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">OUR-POP</div>
+    <nav class="sidebar-nav">
+      <button class="nav-item active" onclick="showSection('feed', this)">
+        <span class="nav-icon">■</span> 動態牆
+      </button>
+      <button class="nav-item" onclick="showSection('myfeed', this)">
+        <span class="nav-icon">◆</span> 我的訂閱
+      </button>
+      <button class="nav-item" onclick="showSection('profile', this, currentUser.id)">
+        <span class="nav-icon">●</span> 個人主頁
+      </button>
+      <button class="nav-item" onclick="showSection('notifications', this)">
+        <span class="nav-icon">▲</span> 通知
+        <span class="nav-badge" id="nav-notif-badge">0</span>
+      </button>
+    </nav>
+    <div class="sidebar-user" onclick="showSection('profile', document.querySelectorAll('.nav-item')[2], currentUser.id)">
+      <div class="sidebar-avatar" id="sidebar-avatar"></div>
+      <div class="sidebar-user-info">
+        <div class="sidebar-user-name" id="sidebar-name">–</div>
+        <div class="sidebar-user-id" id="sidebar-id">–</div>
+      </div>
+      <span style="color:var(--text);font-size:18px;font-weight:bold;padding:4px;cursor:pointer;" onclick="promptLogout(event)" title="登出">⏏</span>
+    </div>
+  </aside>
+
+  <!-- CONTENT -->
+  <main class="main-content">
+    <header class="topbar">
+      <div class="hamburger" onclick="toggleSidebar()">
+        <span></span><span></span><span></span>
+      </div>
+      <div class="topbar-title" id="topbar-title">動態牆</div>
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="search-input" placeholder="SEARCH..." onkeyup="handleSearch(event)">
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" onclick="showSection('notifications', document.querySelectorAll('.nav-item')[3])">
+          🔔
+          <div class="notif-dot" id="topbar-notif-dot"></div>
+        </button>
+      </div>
+    </header>
+
+    <!-- FEED SECTION -->
+    <div id="section-feed" class="section active section-scroll">
+      <div class="feed-header">
+        <h2 class="feed-title">全球頻道</h2>
+        <button class="btn-new-post" onclick="showPostPage()">+ 新增貼文</button>
+      </div>
+      <div class="posts-grid" id="feed-posts"></div>
+    </div>
+
+    <!-- MY FEED SECTION -->
+    <div id="section-myfeed" class="section section-scroll">
+      <div class="feed-header">
+        <h2 class="feed-title">我的頻道</h2>
+        <button class="btn-new-post" onclick="showPostPage()">+ 新增貼文</button>
+      </div>
+      <div class="posts-grid" id="myfeed-posts"></div>
+    </div>
+
+    <!-- PROFILE SECTION -->
+    <div id="section-profile" class="section section-scroll" style="padding:0;">
+      <div id="profile-back-wrap" style="padding: 24px 32px 0; display: none;">
+        <button class="back-btn" onclick="goBackToFeed()">← 返回動態牆</button>
+      </div>
+      <div class="profile-header">
+        <div class="profile-top">
+          <div class="profile-big-avatar" id="profile-avatar-display">🎧</div>
+          <div class="profile-info">
+            <h2 class="profile-name" id="profile-name-display">Name</h2>
+            <div class="profile-id-text" id="profile-id-display">@id</div>
+            <p class="profile-bio" id="profile-bio-display">尚未設定個人簡介</p>
+            <div class="profile-stats">
+              <div class="stat-item">
+                <div class="stat-num" id="profile-stat-posts">0</div>
+                <div class="stat-label">發佈紀錄</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-num" id="profile-stat-followers">0</div>
+                <div class="stat-label">追蹤者</div>
+              </div>
+            </div>
+          </div>
+          <div id="profile-action-btn-wrap">
+            <button class="btn-edit-profile" id="profile-edit-btn" onclick="openEditProfile()">設定資料</button>
+          </div>
+        </div>
+      </div>
+      <div style="padding:0 32px 32px;">
+        <h3 style="margin-bottom:24px; border-bottom: 2px solid var(--border); padding-bottom: 8px;">發佈紀錄</h3>
+        <div class="posts-grid" id="profile-posts"></div>
+      </div>
+    </div>
+
+    <!-- NOTIFICATIONS SECTION -->
+    <div id="section-notifications" class="section section-scroll">
+      <div class="feed-header">
+        <h2 class="feed-title">通知中心</h2>
+      </div>
+      <div class="notif-list" id="notif-list"></div>
+    </div>
+
+    <!-- SEARCH RESULTS SECTION -->
+    <div id="section-search" class="section section-scroll">
+      <div class="feed-header">
+        <h2 class="feed-title">搜尋: <span id="search-query-display"></span></h2>
+      </div>
+      <div class="search-results">
+        <div id="search-users-container"></div>
+        <div id="search-posts-container" class="posts-grid" style="margin-top:32px;"></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ===== NEW POST PAGE ===== -->
+<div id="post-page" class="page" style="z-index: 200;">
+  <div class="post-page-inner">
+    <button class="back-btn" onclick="closePostPage()">← 捨棄並返回</button>
+    <div class="post-form-header">
+      <div class="post-form-avatar" id="new-post-avatar"></div>
+      <div>
+        <div class="post-form-user" id="new-post-name"></div>
+        <div class="post-form-id" id="new-post-id"></div>
+      </div>
+    </div>
+    <div class="post-form-card">
+      <div>
+        <div class="form-section-label">標題 TITLE</div>
+        <input type="text" id="post-topic" class="post-topic-input" placeholder="輸入標題 (例如：今日黑膠推薦)">
+      </div>
+      <div>
+        <div class="form-section-label">內容 CONTENT</div>
+        <textarea id="post-content" class="post-content-input" placeholder="分享這張專輯的聽感..."></textarea>
+      </div>
+
+      <div id="post-img-preview-container" style="display:none;">
+        <div class="post-preview-img">
+          <img id="post-img-preview" src="" alt="preview">
+          <button class="remove-img" onclick="removePostImage()">✕</button>
+        </div>
+      </div>
+
+      <div id="music-input-wrap" class="music-input-section">
+        <div class="form-section-label">附加連結 URL</div>
+        <input type="url" id="post-music-url" class="post-topic-input" placeholder="Spotify / YouTube / SoundCloud">
+      </div>
+
+      <div class="post-form-footer">
+        <div class="post-attach-btns">
+          <button class="attach-btn" onclick="document.getElementById('post-image-upload').click()">
+            [ 影像 ]
+          </button>
+          <input type="file" id="post-image-upload" accept="image/*" style="display:none;" onchange="handlePostImage(this)">
+          <button class="attach-btn" onclick="toggleMusicInput()">
+            [ 音源 ]
+          </button>
+        </div>
+        <button class="btn-publish" onclick="submitPost()">發佈 PUBLISH</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== EDIT PROFILE MODAL ===== -->
+<div id="edit-profile-modal" class="modal-overlay">
+  <div class="modal-box">
+    <div class="modal-title">
+      個人資料設定
+      <button class="modal-close" onclick="closeEditProfile()">✕</button>
+    </div>
+    <div class="field">
+      <label>頭像 AVATAR</label>
+      <div class="avatar-upload">
+        <div class="avatar-preview" id="edit-avatar-preview" onclick="triggerAvatarUpload('edit')"></div>
+        <div>
+          <button class="upload-btn-sm" onclick="triggerAvatarUpload('edit')">選擇檔案</button>
+        </div>
+      </div>
+      <input type="file" id="edit-avatar-input" accept="image/*" style="display:none" onchange="handleAvatarUpload('edit',this)">
+    </div>
+    <div class="field">
+      <label>顯示名稱 NICKNAME</label>
+      <input type="text" id="edit-name" placeholder="您的顯示名稱">
+    </div>
+    <div class="field">
+      <label>個人簡介 BIO</label>
+      <textarea id="edit-bio" placeholder="介紹你的音樂品味..."></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeEditProfile()">取消</button>
+      <button class="btn-save" onclick="saveProfile()">儲存 SAVE</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PROMPT MODAL (Generic) ===== -->
+<div id="prompt-modal" class="prompt-modal">
+  <div class="prompt-box">
+    <h3 id="prompt-title">標題</h3>
+    <p id="prompt-text">內容描述</p>
+    <div class="prompt-actions">
+      <button class="prompt-cancel" onclick="closePrompt()">取消 CANCEL</button>
+      <button class="prompt-go" id="prompt-confirm-btn">確認 CONFIRM</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div id="toast-container" class="toast-container"></div>
+
+<script>
+/* ==========================================================================
+   DATA STATE (In-Memory JS structures)
+   ========================================================================== */
+let users = [
+  { id: 'admin', name: 'Our-Pop 官方', pw: 'admin', avatar: '', emoji: '■', bio: '獨立與另類音樂的集散地。', followers: 999, following: 0, posts: 1 },
+  { id: 'dj_leo', name: 'DJ LEO', pw: '123456', avatar: '', emoji: '◆', bio: 'Techno / Minimal / House', followers: 124, following: 56, posts: 1 }
+];
+
+let posts = [
+  {
+    id: 'post_1', userId: 'admin', topic: '本週發行',
+    content: '感受最純粹的類比合成器聲響。推薦這首蘊含濃厚工業風格的作品，適合深夜聆聽。',
+    image: '', musicUrl: 'https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT',
+    time: Date.now() - 3600000 * 2, likes: ['dj_leo'],
+    comments: [{ id: 'c1', userId: 'dj_leo', text: '經典。', time: Date.now() - 3600000 }]
+  },
+  {
+    id: 'post_2', userId: 'dj_leo', topic: '尋找靈感',
+    content: '近期在編排一組 Lo-Fi 歌單，需要一些帶著粗糙雜訊感的節奏，有人有私藏名單嗎？',
+    image: '', musicUrl: 'https://www.youtube.com/watch?v=5qap5aO4i9A',
+    time: Date.now() - 86400000, likes: ['admin'], comments: []
+  }
+];
+
+let notifications = [
+  { id: 'n1', userId: 'admin', type: 'like', fromUserId: 'dj_leo', postId: 'post_1', time: Date.now() - 3600000, read: false },
+  { id: 'n2', userId: 'admin', type: 'comment', fromUserId: 'dj_leo', postId: 'post_1', time: Date.now() - 3600000, read: false }
+];
+
+let currentUser = null;
+let currentTempImgUrl = '';
+let pendingAuthUser = null; // For 2FA
+let promptActionFn = null;  // For generic prompt
+
+/* ==========================================================================
+   UTILITY FUNCTIONS
+   ========================================================================== */
+function generateId() { return Math.random().toString(36).substr(2, 9); }
+
+function timeAgo(ms) {
+  const diff = Date.now() - ms;
+  const minutes = Math.floor(diff / 60000);
+  const hours = Math.floor(minutes / 60);
+  const days = Math.floor(hours / 24);
+  if (days > 0) return `${days} DAYS AGO`;
+  if (hours > 0) return `${hours} HOURS AGO`;
+  if (minutes > 0) return `${minutes} MINS AGO`;
+  return 'JUST NOW';
+}
+
+function showToast(message, type = 'success') {
+  const container = document.getElementById('toast-container');
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  toast.innerHTML = `<span>[${type === 'success' ? 'OK' : 'ERR'}]</span> <span>${message}</span>`;
+  container.appendChild(toast);
+  setTimeout(() => {
+    toast.style.animation = 'slideOut 0.3s ease forwards';
+    setTimeout(() => toast.remove(), 300);
+  }, 3000);
+}
+
+function parseMusicUrl(url) {
+  if (!url) return null;
+  if (url.includes('spotify.com')) return { type: 'spotify', name: 'SPOTIFY LINK', source: 'spotify.com', icon: '■' };
+  if (url.includes('youtube.com') || url.includes('youtu.be')) return { type: 'youtube', name: 'YOUTUBE VIDEO', source: 'youtube.com', icon: '▶' };
+  if (url.includes('soundcloud.com')) return { type: 'other', name: 'SOUNDCLOUD', source: 'soundcloud.com', icon: '☁' };
+  return { type: 'other', name: 'EXTERNAL LINK', source: new URL(url).hostname, icon: '🔗' };
+}
+
+function getUser(id) { return users.find(u => u.id === id); }
+
+/* ==========================================================================
+   PROMPT MODAL LOGIC
+   ========================================================================== */
+function openPrompt(title, text, actionFn) {
+  document.getElementById('prompt-title').innerText = title;
+  document.getElementById('prompt-text').innerText = text;
+  promptActionFn = actionFn;
+  document.getElementById('prompt-modal').classList.add('open');
+}
+
+function closePrompt() {
+  document.getElementById('prompt-modal').classList.remove('open');
+  promptActionFn = null;
+}
+
+document.getElementById('prompt-confirm-btn').addEventListener('click', () => {
+  if (promptActionFn) promptActionFn();
+  closePrompt();
+});
+
+/* ==========================================================================
+   AUTH LOGIC
+   ========================================================================== */
+function switchAuthTab(tab) {
+  document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('login-form').style.display = 'none';
+  document.getElementById('register-form').style.display = 'none';
+  if (tab === 'login') {
+    document.querySelectorAll('.auth-tab')[0].classList.add('active');
+    document.getElementById('login-form').style.display = 'block';
+  } else {
+    document.querySelectorAll('.auth-tab')[1].classList.add('active');
+    document.getElementById('register-form').style.display = 'block';
+  }
+}
+
+function doLogin() {
+  const id = document.getElementById('login-id').value.trim();
+  const pw = document.getElementById('login-pw').value;
+  const err = document.getElementById('login-error');
+  
+  const user = users.find(u => u.id === id && u.pw === pw);
+  if (user) {
+    err.style.display = 'none';
+    pendingAuthUser = user;
+    // Show 2FA Step
+    document.getElementById('auth-main-container').style.display = 'none';
+    document.getElementById('tfa-container').style.display = 'block';
+    document.getElementById('tfa-error').style.display = 'none';
+    generateCaptcha(); // 產生圖像驗證
+  } else {
+    err.style.display = 'block';
+  }
+}
+
+// === CAPTCHA LOGIC ===
+const captchaItems = [
+  { id: 'vinyl', emoji: '💿', name: '黑膠光碟' },
+  { id: 'guitar', emoji: '🎸', name: '吉他' },
+  { id: 'keyboard', emoji: '🎹', name: '合成器' },
+  { id: 'headphone', emoji: '🎧', name: '耳機' },
+  { id: 'mic', emoji: '🎤', name: '麥克風' },
+  { id: 'tape', emoji: '📼', name: '錄音帶' }
+];
+let captchaCorrectIndices = [];
+let captchaSelectedIndices = [];
+
+function generateCaptcha() {
+  const target = captchaItems[Math.floor(Math.random() * captchaItems.length)];
+  document.getElementById('captcha-prompt').innerText = `請選出所有包含「${target.name}」的圖片`;
+  
+  captchaCorrectIndices = [];
+  captchaSelectedIndices = [];
+  const grid = document.getElementById('captcha-grid');
+  grid.innerHTML = '';
+
+  const targetCount = 3 + Math.floor(Math.random() * 2); // 產生 3 或 4 個正確目標
+  let slots = new Array(9).fill(null);
+  
+  // 隨機放置正確目標
+  let placed = 0;
+  while(placed < targetCount) {
+    let rand = Math.floor(Math.random() * 9);
+    if(!slots[rand]) {
+      slots[rand] = target.emoji;
+      captchaCorrectIndices.push(rand);
+      placed++;
+    }
+  }
+
+  // 填補錯誤的干擾目標
+  for(let i = 0; i < 9; i++) {
+    if(!slots[i]) {
+       let randomFiller = captchaItems[Math.floor(Math.random() * captchaItems.length)];
+       while(randomFiller.id === target.id) {
+         randomFiller = captchaItems[Math.floor(Math.random() * captchaItems.length)];
+       }
+       slots[i] = randomFiller.emoji;
+    }
+  }
+
+  captchaCorrectIndices.sort((a,b) => a-b);
+  
+  // 渲染方塊
+  slots.forEach((emoji, idx) => {
+    const item = document.createElement('div');
+    item.className = 'captcha-item';
+    item.innerHTML = `<span>${emoji}</span>`;
+    item.onclick = () => {
+      if(captchaSelectedIndices.includes(idx)) {
+        captchaSelectedIndices = captchaSelectedIndices.filter(i => i !== idx);
+        item.classList.remove('selected');
+      } else {
+        captchaSelectedIndices.push(idx);
+        item.classList.add('selected');
+      }
+    };
+    grid.appendChild(item);
+  });
+}
+
+function verifyTFA() {
+  captchaSelectedIndices.sort((a,b) => a-b);
+  const isCorrect = JSON.stringify(captchaSelectedIndices) === JSON.stringify(captchaCorrectIndices);
+  
+  const err = document.getElementById('tfa-error');
+  if (isCorrect) {
+    err.style.display = 'none';
+    loginUser(pendingAuthUser);
+  } else {
+    err.style.display = 'block';
+    generateCaptcha(); // 答錯則重新產生新的驗證
+  }
+}
+
+function cancelTFA() {
+  pendingAuthUser = null;
+  document.getElementById('tfa-container').style.display = 'none';
+  document.getElementById('auth-main-container').style.display = 'block';
+}
+// =====================
+
+let tempRegAvatar = '';
+function handleAvatarUpload(type, input) {
+  if (input.files && input.files[0]) {
+    const url = URL.createObjectURL(input.files[0]);
+    if (type === 'reg') {
+      tempRegAvatar = url;
+      document.getElementById('reg-avatar-preview').innerHTML = `<img src="${url}">`;
+    } else if (type === 'edit') {
+      document.getElementById('edit-avatar-preview').innerHTML = `<img src="${url}">`;
+      document.getElementById('edit-avatar-input').dataset.tempUrl = url;
+    }
+  }
+}
+
+function triggerAvatarUpload(type) { document.getElementById(`${type}-avatar-input`).click(); }
+
+function doRegister() {
+  const id = document.getElementById('reg-id').value.trim();
+  const name = document.getElementById('reg-name').value.trim();
+  const pw = document.getElementById('reg-pw').value;
+  const err = document.getElementById('reg-error');
+  const idErr = document.getElementById('reg-id-error');
+  
+  err.style.display = 'none'; idErr.style.display = 'none';
+  if (!id || !name || pw.length < 6) { err.style.display = 'block'; return; }
+  if (users.find(u => u.id === id)) { idErr.style.display = 'block'; return; }
+  
+  const newUser = {
+    id: id, name: name, pw: pw, avatar: tempRegAvatar,
+    emoji: tempRegAvatar ? '' : ['■','◆','●','▲','★'][Math.floor(Math.random()*5)],
+    bio: '音樂探索中...', followers: 0, following: 0, posts: 0
+  };
+  users.push(newUser);
+  showToast('註冊成功', 'success');
+  
+  pendingAuthUser = newUser;
+  document.getElementById('auth-main-container').style.display = 'none';
+  document.getElementById('tfa-container').style.display = 'block';
+  document.getElementById('tfa-error').style.display = 'none';
+  generateCaptcha();
+}
+
+function loginUser(user) {
+  currentUser = user;
+  document.getElementById('sidebar-name').innerText = user.name;
+  document.getElementById('sidebar-id').innerText = `@${user.id}`;
+  document.getElementById('sidebar-avatar').innerHTML = getAvatarHtml(user);
+  
+  document.getElementById('auth-page').classList.remove('active');
+  document.getElementById('main-page').classList.add('active');
+  
+  showSection('feed', document.querySelectorAll('.nav-item')[0]);
+  updateNotificationsBadge();
+}
+
+function promptLogout(e) {
+  if (e) e.stopPropagation();
+  openPrompt("系統登出", "確定要中斷連線並登出 Our-Pop 嗎？", () => {
+    currentUser = null; pendingAuthUser = null;
+    document.getElementById('main-page').classList.remove('active');
+    document.getElementById('auth-page').classList.add('active');
+    document.getElementById('tfa-container').style.display = 'none';
+    document.getElementById('auth-main-container').style.display = 'block';
+    document.getElementById('login-pw').value = '';
+  });
+}
+
+/* ==========================================================================
+   NAVIGATION LOGIC & PROFILE VIEW
+   ========================================================================== */
+function toggleSidebar() {
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.getElementById('mobile-overlay');
+  sidebar.classList.toggle('open'); overlay.classList.toggle('show');
+}
+
+const sectionTitles = {
+  'feed': '動態牆 FEED', 'myfeed': '我的頻道', 'profile': '個人檔案 PROFILE',
+  'notifications': '通知 NOTIFICATIONS', 'search': '搜尋 SEARCH'
+};
+
+function showSection(sectionId, navElement = null, targetUserId = null) {
+  if (window.innerWidth <= 768) toggleSidebar();
+  
+  if (navElement) {
+    document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+    navElement.classList.add('active');
+  } else if (sectionId === 'profile') {
+    // Unhighlight nav items if viewing someone else's profile
+    document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  }
+  
+  document.getElementById('topbar-title').innerText = sectionTitles[sectionId] || 'OUR-POP';
+  document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
+  document.getElementById(`section-${sectionId}`).classList.add('active');
+  
+  if (sectionId === 'feed') renderPosts(posts, 'feed-posts');
+  if (sectionId === 'myfeed') {
+    const myFeedPosts = posts.filter(p => p.userId === currentUser.id || currentUser.following > 0);
+    renderPosts(myFeedPosts, 'myfeed-posts');
+  }
+  if (sectionId === 'profile') {
+    const userToRender = getUser(targetUserId) || currentUser;
+    renderProfile(userToRender);
+  }
+  if (sectionId === 'notifications') renderNotifications();
+  if (sectionId === 'search') document.getElementById('search-input').focus();
+}
+
+function goBackToFeed() {
+  showSection('feed', document.querySelectorAll('.nav-item')[0]);
+}
+
+function viewUserProfile(userId) {
+  const user = getUser(userId);
+  if(!user) return;
+  if(user.id === currentUser.id) {
+    showSection('profile', document.querySelectorAll('.nav-item')[2], user.id);
+  } else {
+    showSection('profile', null, user.id);
+  }
+}
+
+/* ==========================================================================
+   RENDER POSTS
+   ========================================================================== */
+function getAvatarHtml(user) {
+  if (!user) return '■';
+  return user.avatar ? `<img src="${user.avatar}">` : user.emoji;
+}
+
+function renderPosts(postArray, containerId) {
+  const container = document.getElementById(containerId);
+  container.innerHTML = '';
+  if (postArray.length === 0) {
+    container.innerHTML = `<div class="empty-state"><div class="empty-icon">📭</div><p>無內容 NO CONTENT</p></div>`;
+    return;
+  }
+  
+  const sorted = [...postArray].sort((a,b) => b.time - a.time);
+  sorted.forEach(post => {
+    const user = getUser(post.userId);
+    const isLiked = post.likes.includes(currentUser.id);
+    const isMe = user && user.id === currentUser.id;
+    const musicData = parseMusicUrl(post.musicUrl);
+    
+    let musicHtml = '';
+    if (musicData) {
+      musicHtml = `
+        <a href="${post.musicUrl}" target="_blank" class="music-embed" onclick="event.stopPropagation()">
+          <div class="music-icon ${musicData.type}">${musicData.icon}</div>
+          <div class="music-info">
+            <div class="music-title">${musicData.name}</div>
+            <div class="music-source">${musicData.source}</div>
+          </div>
+          <div class="music-arrow">↗</div>
+        </a>`;
+    }
+    
+    let imgHtml = '';
+    if (post.image) imgHtml = `<img src="${post.image}" class="post-image" alt="Post Image">`;
+    const commentsHtml = renderCommentsList(post);
+
+    const postEl = document.createElement('div');
+    postEl.className = 'post-card';
+    postEl.innerHTML = `
+      <div class="post-header">
+        <div class="post-avatar" onclick="viewUserProfile('${user.id}')">${getAvatarHtml(user)}</div>
+        <div class="post-meta">
+          <div class="post-name" onclick="viewUserProfile('${user.id}')">${user ? user.name : 'UNKNOWN'}</div>
+          <div class="post-id">@${user ? user.id : 'unknown'}</div>
+        </div>
+        <div class="post-time">${timeAgo(post.time)}</div>
+      </div>
+      <div class="post-topic">${post.topic}</div>
+      <div class="post-content">${post.content.replace(/\n/g, '<br>')}</div>
+      ${imgHtml}
+      ${musicHtml}
+      <div class="post-actions">
+        <button class="action-btn ${isLiked ? 'liked' : ''}" onclick="toggleLike('${post.id}')">
+          <span class="like-icon">${isLiked ? '♥' : '♡'}</span>
+          <span class="action-count">${post.likes.length}</span>
+        </button>
+        <button class="action-btn" onclick="toggleComments('${post.id}')">
+          <span>COMMENTS</span>
+          <span class="action-count">${post.comments.length}</span>
+        </button>
+        ${isMe ? `<button class="action-btn delete-btn" onclick="promptDeletePost('${post.id}')">🗑 刪除</button>` : ''}
+      </div>
+      
+      <div class="comments-section" id="comments-${post.id}">
+        <div class="comments-list" id="comments-list-${post.id}">
+          ${commentsHtml}
+        </div>
+        <div class="comment-input-wrap">
+          <div class="comment-avatar">${getAvatarHtml(currentUser)}</div>
+          <input type="text" class="comment-input" id="comment-input-${post.id}" placeholder="Type a comment..." onkeypress="handleCommentKey(event, '${post.id}')">
+          <button class="comment-send" onclick="addComment('${post.id}')">↵</button>
+        </div>
+      </div>
+    `;
+    container.appendChild(postEl);
+  });
+}
+
+function promptDeletePost(postId) {
+  openPrompt("刪除警告 DELETE", "確定要刪除這篇貼文嗎？此操作無法還原。", () => {
+    posts = posts.filter(p => p.id !== postId);
+    currentUser.posts = Math.max(0, (currentUser.posts || 0) - 1);
+    showToast("資料已清除", "success");
+    refreshCurrentSection();
+  });
+}
+
+/* ==========================================================================
+   INTERACTIONS
+   ========================================================================== */
+function toggleLike(postId) {
+  const post = posts.find(p => p.id === postId);
+  if (!post) return;
+  const idx = post.likes.indexOf(currentUser.id);
+  if (idx > -1) post.likes.splice(idx, 1);
+  else {
+    post.likes.push(currentUser.id);
+    if (post.userId !== currentUser.id) addNotification(post.userId, 'like', postId);
+  }
+  refreshCurrentSection();
+}
+
+function toggleComments(postId) {
+  const el = document.getElementById(`comments-${postId}`);
+  el.classList.toggle('open');
+  if(el.classList.contains('open')) document.getElementById(`comment-input-${postId}`).focus();
+}
+
+function renderCommentsList(post) {
+  if (post.comments.length === 0) return '';
+  return post.comments.map(c => {
+    const u = getUser(c.userId);
+    return `
+      <div class="comment-item">
+        <div class="comment-avatar" onclick="viewUserProfile('${u.id}')">${getAvatarHtml(u)}</div>
+        <div class="comment-body">
+          <div class="comment-user" style="cursor:pointer;" onclick="viewUserProfile('${u.id}')">${u ? u.name : 'USER'} <span class="comment-time">${timeAgo(c.time)}</span></div>
+          <div class="comment-text">${c.text}</div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function handleCommentKey(e, postId) { if (e.key === 'Enter') addComment(postId); }
+
+function addComment(postId) {
+  const input = document.getElementById(`comment-input-${postId}`);
+  const text = input.value.trim();
+  if (!text) return;
+  const post = posts.find(p => p.id === postId);
+  if (!post) return;
+  post.comments.push({ id: generateId(), userId: currentUser.id, text: text, time: Date.now() });
+  input.value = '';
+  if (post.userId !== currentUser.id) addNotification(post.userId, 'comment', postId);
+  refreshCurrentSection();
+  setTimeout(() => {
+    const el = document.getElementById(`comments-${postId}`);
+    if(el) el.classList.add('open');
+  }, 50);
+}
+
+function refreshCurrentSection() {
+  const activeSec = document.querySelector('.section.active').id;
+  if (activeSec === 'section-feed') renderPosts(posts, 'feed-posts');
+  if (activeSec === 'section-myfeed') {
+    const myFeedPosts = posts.filter(p => p.userId === currentUser.id || currentUser.following > 0);
+    renderPosts(myFeedPosts, 'myfeed-posts');
+  }
+  if (activeSec === 'section-profile') {
+    // Re-render the user that is currently being displayed based on profile header name (Hack to maintain context without complex routing)
+    const displayedIdText = document.getElementById('profile-id-display').innerText.substring(1);
+    const u = getUser(displayedIdText);
+    if(u) renderProfile(u);
+  }
+  if (activeSec === 'section-search') executeSearch(document.getElementById('search-input').value);
+}
+
+/* ==========================================================================
+   POST CREATION
+   ========================================================================== */
+function showPostPage() {
+  document.getElementById('post-page').classList.add('active');
+  document.getElementById('new-post-avatar').innerHTML = getAvatarHtml(currentUser);
+  document.getElementById('new-post-name').innerText = currentUser.name;
+  document.getElementById('new-post-id').innerText = `@${currentUser.id}`;
+  document.getElementById('post-topic').value = '';
+  document.getElementById('post-content').value = '';
+  document.getElementById('post-music-url').value = '';
+  removePostImage();
+  document.getElementById('music-input-wrap').classList.remove('open');
+}
+
+function closePostPage() { document.getElementById('post-page').classList.remove('active'); }
+
+function handlePostImage(input) {
+  if (input.files && input.files[0]) {
+    currentTempImgUrl = URL.createObjectURL(input.files[0]);
+    document.getElementById('post-img-preview').src = currentTempImgUrl;
+    document.getElementById('post-img-preview-container').style.display = 'block';
+  }
+}
+function removePostImage() {
+  currentTempImgUrl = '';
+  document.getElementById('post-image-upload').value = '';
+  document.getElementById('post-img-preview-container').style.display = 'none';
+}
+function toggleMusicInput() {
+  const el = document.getElementById('music-input-wrap');
+  el.classList.toggle('open');
+  if (el.classList.contains('open')) document.getElementById('post-music-url').focus();
+}
+
+function submitPost() {
+  const topic = document.getElementById('post-topic').value.trim();
+  const content = document.getElementById('post-content').value.trim();
+  const musicUrl = document.getElementById('post-music-url').value.trim();
+  if (!topic || !content) { showToast('請填寫完整內容', 'error'); return; }
+  
+  const newPost = {
+    id: generateId(), userId: currentUser.id, topic: topic, content: content,
+    image: currentTempImgUrl, musicUrl: musicUrl, time: Date.now(), likes: [], comments: []
+  };
+  posts.unshift(newPost);
+  currentUser.posts = (currentUser.posts || 0) + 1;
+  showToast('資料已寫入', 'success');
+  closePostPage();
+  showSection('myfeed', document.querySelectorAll('.nav-item')[1]);
+}
+
+/* ==========================================================================
+   PROFILE LOGIC
+   ========================================================================== */
+function renderProfile(user) {
+  document.getElementById('profile-avatar-display').innerHTML = getAvatarHtml(user);
+  document.getElementById('profile-name-display').innerText = user.name;
+  document.getElementById('profile-id-display').innerText = `@${user.id}`;
+  document.getElementById('profile-bio-display').innerText = user.bio || '未提供簡介';
+  
+  const userPosts = posts.filter(p => p.userId === user.id);
+  document.getElementById('profile-stat-posts').innerText = userPosts.length;
+  document.getElementById('profile-stat-followers').innerText = user.followers;
+  
+  const isMe = user.id === currentUser.id;
+  document.getElementById('profile-edit-btn').style.display = isMe ? 'inline-block' : 'none';
+  document.getElementById('profile-back-wrap').style.display = isMe ? 'none' : 'block';
+  
+  renderPosts(userPosts, 'profile-posts');
+}
+
+function openEditProfile() {
+  document.getElementById('edit-profile-modal').classList.add('open');
+  document.getElementById('edit-avatar-preview').innerHTML = getAvatarHtml(currentUser);
+  document.getElementById('edit-name').value = currentUser.name;
+  document.getElementById('edit-bio').value = currentUser.bio;
+  document.getElementById('edit-avatar-input').dataset.tempUrl = '';
+}
+function closeEditProfile() { document.getElementById('edit-profile-modal').classList.remove('open'); }
+
+function saveProfile() {
+  const name = document.getElementById('edit-name').value.trim();
+  const bio = document.getElementById('edit-bio').value.trim();
+  const tempUrl = document.getElementById('edit-avatar-input').dataset.tempUrl;
+  
+  if (name) currentUser.name = name;
+  currentUser.bio = bio;
+  if (tempUrl) currentUser.avatar = tempUrl;
+  
+  closeEditProfile();
+  showToast('資料已儲存', 'success');
+  
+  document.getElementById('sidebar-name').innerText = currentUser.name;
+  document.getElementById('sidebar-avatar').innerHTML = getAvatarHtml(currentUser);
+  renderProfile(currentUser);
+}
+
+/* ==========================================================================
+   NOTIFICATIONS
+   ========================================================================== */
+function addNotification(targetUserId, type, postId) {
+  notifications.unshift({
+    id: generateId(), userId: targetUserId, type: type, fromUserId: currentUser.id,
+    postId: postId, time: Date.now(), read: false
+  });
+  updateNotificationsBadge();
+}
+
+function updateNotificationsBadge() {
+  if (!currentUser) return;
+  const unread = notifications.filter(n => n.userId === currentUser.id && !n.read).length;
+  const badge = document.getElementById('nav-notif-badge');
+  const dot = document.getElementById('topbar-notif-dot');
+  if (unread > 0) {
+    badge.innerText = unread; badge.classList.add('show'); dot.classList.add('show');
+  } else {
+    badge.classList.remove('show'); dot.classList.remove('show');
+  }
+}
+
+function renderNotifications() {
+  const list = document.getElementById('notif-list');
+  list.innerHTML = '';
+  const myNotifs = notifications.filter(n => n.userId === currentUser.id);
+  if (myNotifs.length === 0) {
+    list.innerHTML = `<div class="empty-state"><div class="empty-icon">🔔</div><p>無新通知</p></div>`; return;
+  }
+  myNotifs.forEach(n => {
+    const fromUser = getUser(n.fromUserId);
+    if (!fromUser) return;
+    let text = n.type === 'like' ? '喜歡了你的紀錄' : '留下了回覆紀錄';
+    let iconClass = n.type === 'like' ? 'like' : 'comment';
+    let icon = n.type === 'like' ? '♥' : '💬';
+    
+    const el = document.createElement('div');
+    el.className = `notif-item ${n.read ? '' : 'unread'}`;
+    el.innerHTML = `
+      <div class="notif-avatar" onclick="viewUserProfile('${fromUser.id}')" style="cursor:pointer">${getAvatarHtml(fromUser)}</div>
+      <div class="notif-body">
+        <div class="notif-text"><strong onclick="viewUserProfile('${fromUser.id}')" style="cursor:pointer">${fromUser.name}</strong> ${text}</div>
+        <div class="notif-time">${timeAgo(n.time)}</div>
+      </div>
+      <div class="notif-icon-badge ${iconClass}">${icon}</div>
+    `;
+    list.appendChild(el);
+    n.read = true;
+  });
+  updateNotificationsBadge();
+}
+
+/* ==========================================================================
+   SEARCH LOGIC
+   ========================================================================== */
+function handleSearch(e) {
+  if (e.key === 'Enter' || e.type === 'keyup') {
+    const q = e.target.value.trim();
+    if (q) {
+      if(document.querySelector('.section.active').id !== 'section-search') {
+         document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
+         document.getElementById('section-search').classList.add('active');
+         document.getElementById('topbar-title').innerText = sectionTitles['search'];
+      }
+      executeSearch(q);
+    }
+  }
+}
+
+function executeSearch(query) {
+  document.getElementById('search-query-display').innerText = `"${query}"`;
+  const lowerQ = query.toLowerCase();
+  const matchedUsers = users.filter(u => u.name.toLowerCase().includes(lowerQ) || u.id.toLowerCase().includes(lowerQ));
+  const uContainer = document.getElementById('search-users-container');
+  uContainer.innerHTML = '';
+  
+  if (matchedUsers.length > 0) {
+    const title = document.createElement('div');
+    title.className = 'search-section-title'; title.innerHTML = '相關用戶 USERS';
+    uContainer.appendChild(title);
+    matchedUsers.forEach(u => {
+      const el = document.createElement('div'); el.className = 'user-result';
+      el.onclick = () => viewUserProfile(u.id);
+      el.innerHTML = `
+        <div class="user-result-avatar">${getAvatarHtml(u)}</div>
+        <div>
+          <div class="user-result-name">${u.name.replace(new RegExp(query, 'gi'), match => `<span class="highlight">${match}</span>`)}</div>
+          <div class="user-result-id">@${u.id}</div>
+        </div>`;
+      uContainer.appendChild(el);
+    });
+  }
+  
+  const matchedPosts = posts.filter(p => p.topic.toLowerCase().includes(lowerQ) || p.content.toLowerCase().includes(lowerQ));
+  if (matchedPosts.length > 0 || matchedUsers.length > 0) {
+     if(matchedPosts.length > 0) renderPosts(matchedPosts, 'search-posts-container');
+     else document.getElementById('search-posts-container').innerHTML = '';
+  } else {
+     document.getElementById('search-posts-container').innerHTML = `<div class="empty-state"><div class="empty-icon">🔍</div><p>查無相符資料</p></div>`;
+  }
+}
+
+document.addEventListener('click', function(e) {
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.getElementById('mobile-overlay');
+  if (sidebar.classList.contains('open') && window.innerWidth <= 768) {
+    if (!sidebar.contains(e.target) && !e.target.closest('.hamburger')) toggleSidebar();
+  }
+});
+</script>
+</body>
+</html>
